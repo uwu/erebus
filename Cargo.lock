@@ -1400,6 +1400,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "erebus-backend-metal"
+version = "0.1.0"
+dependencies = [
+ "erebus-backend",
+ "erebus-theme",
+ "fxhash",
+ "log",
+]
+
+[[package]]
 name = "erebus-backend-vulkan"
 version = "0.1.0"
 dependencies = [

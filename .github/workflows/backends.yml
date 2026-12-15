@@ -7,6 +7,7 @@ on:
       - "packages/erebus-backend/**"
       - "packages/erebus-backend-vulkan/**"
       - "packages/erebus-backend-d3d11/**"
+      - "packages/erebus-backend-metal/**"
       - "packages/erebus-ipc/**"
       - "packages/erebus-theme/**"
       - "packages/test-theme/**"
@@ -53,6 +54,32 @@ jobs:
           path: |
             target/release/liberebus_vulkan.so
             erebus_vk.json
+          retention-days: 14
+
+  metal:
+    name: erebus-backend-metal
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        run: rustup toolchain install && rustup component add clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Clippy
+        run: cargo clippy --locked -p erebus-backend-metal --all-targets
+
+      - name: Test
+        run: cargo test --locked -p erebus-backend-metal
+
+      - name: Build release
+        run: cargo build --locked --release -p erebus-backend-metal
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: liberebus_metal.dylib
+          path: target/release/liberebus_metal.dylib
           retention-days: 14
 
   d3d11:

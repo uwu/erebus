@@ -197,6 +197,34 @@ pub enum PrimitiveKind {
 }
 
 impl PrimitiveKind {
+    /// Size in bytes of one primitive of this kind.
+    pub const fn size(self) -> usize {
+        match self {
+            PrimitiveKind::Quad => size_of::<Quad>(),
+            PrimitiveKind::Shadow => size_of::<Shadow>(),
+            PrimitiveKind::Underline => size_of::<Underline>(),
+            PrimitiveKind::MonochromeSprite => size_of::<MonochromeSprite>(),
+            PrimitiveKind::SubpixelSprite => size_of::<SubpixelSprite>(),
+            PrimitiveKind::PolychromeSprite => size_of::<PolychromeSprite>(),
+        }
+    }
+
+    /// Is `bytes` a plausible array of this kind?
+    ///
+    /// For backends that already know what an upload should contain (e.g. from the
+    /// pipeline it's drawn with) and only need to confirm it, rather than guess between
+    /// every kind like [`PrimitiveKind::classify_bytes`] does.
+    pub fn matches(self, bytes: &[u8]) -> bool {
+        match self {
+            PrimitiveKind::Quad => is_array_of::<Quad>(bytes),
+            PrimitiveKind::Shadow => is_array_of::<Shadow>(bytes),
+            PrimitiveKind::Underline => is_array_of::<Underline>(bytes),
+            PrimitiveKind::MonochromeSprite => is_array_of::<MonochromeSprite>(bytes),
+            PrimitiveKind::SubpixelSprite => is_array_of::<SubpixelSprite>(bytes),
+            PrimitiveKind::PolychromeSprite => is_array_of::<PolychromeSprite>(bytes),
+        }
+    }
+
     /// Tries to deduce which primitive type a given upload contains.
     pub fn classify_bytes(bytes: &[u8]) -> Option<Self> {
         let candidates = [

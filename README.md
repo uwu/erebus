@@ -1,6 +1,6 @@
 # erebus
 
-erebus is a proof-of-concept for a theme engine that can style Rust GPUI applications *after compilation* in a non-intrusive and stable [(albeit limited)](#caveats) fashion. It does this by hooking low-level graphics APIs used by GPUI's renderer like Vulkan and D3D11.
+erebus is a proof-of-concept for a theme engine that can style Rust GPUI applications *after compilation* in a non-intrusive and stable [(albeit limited)](#caveats) fashion. It does this by hooking low-level graphics APIs used by GPUI's renderer like Vulkan, D3D11 and Metal.
 
 <p align="center">
     <img src="./assets/demo.png" />
@@ -112,6 +112,26 @@ cargo build -p erebus-d3d11 --release
 ```
 
 This will generate a `d3d11.dll` file in `target/release/`, which you should also move to the same folder as your executable. Your final folder layout should contain your executable, `d3d11_orig.dll`, and the `d3d11.dll` that erebus built. You can then launch the executable with the `EREBUS_THEME` environment variable pointing to a theme binary.
+
+### macOS
+
+On macOS, GPUI renders with Metal, which is an Objective-C API. erebus is loaded into the app with `DYLD_INSERT_LIBRARIES`, then swizzles a few methods of the GPU driver's render command encoder class through the Objective-C runtime and themes primitives when they're drawn.
+
+```sh
+cargo build -p erebus-backend-metal --release
+DYLD_INSERT_LIBRARIES=./target/release/liberebus_metal.dylib /path/to/YourApp.app/Contents/MacOS/your-app
+```
+
+> [!IMPORTANT]
+> macOS ignores `DYLD_INSERT_LIBRARIES` for apps signed with the [hardened runtime](https://developer.apple.com/documentation/security/hardened-runtime), which is nearly everything you didn't build yourself (including release builds of Zed). For those, make a copy of the app and replace its signature with an ad-hoc one, which drops the hardened runtime:
+>
+> ```sh
+> cp -R /Applications/YourApp.app ./YourApp.app
+> codesign --force --deep --sign - ./YourApp.app
+> xattr -dr com.apple.quarantine ./YourApp.app
+> ```
+>
+> The last step is needed for apps that were downloaded: Gatekeeper refuses to open a quarantined app with an ad-hoc signature. The copy loses anything tied to the original signature, like keychain items and entitlements, and has to be re-signed again whenever the app updates itself.
 
 ## Caveats
 
